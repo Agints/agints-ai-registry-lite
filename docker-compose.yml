@@ -1,0 +1,8 @@
+services:
+  ai-registry-lite:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - AI_REG_DB_PATH=/tmp/ai_registry_lite.db
+    restart: unless-stopped

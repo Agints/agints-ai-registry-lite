@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nordic Civic Registry — Agints AI Registry Lite</title>
+  <style>
+    :root { --bg:#eef3f7; --navy:#0b263b; --brand:#155e75; --ink:#0f2436; --muted:#4e6375; --line:#d3dfe9; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--navy); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    header h1 { margin:0; font-size:17px; }
+    header .sub { font-size:12px; color:#b7d4e6; }
+    .flip { display:inline-flex; border:1px solid rgba(255,255,255,0.28); border-radius:8px; overflow:hidden; margin-left:12px; }
+    .flip button { background:transparent; color:#dbeeff; border:0; padding:5px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+    .flip button.active { background:#fff; color:var(--navy); }
+    header a { color:#d8ecff; font-size:12.5px; margin-left:12px; text-decoration:none; font-weight:600; }
+    main { max-width:1160px; margin:20px auto; padding:0 20px 36px; display:grid; grid-template-columns:1.35fr 0.65fr; gap:16px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+    h2 { margin:0 0 12px; font-size:15.5px; color:var(--navy); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e6edf4; }
+    th { color:var(--muted); font-weight:600; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; color:#fff; }
+    .HIGH_RISK { background:#b91c1c; } .LIMITED { background:#b45309; } .MINIMAL { background:#0f766e; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:8px 0 4px; }
+    input[type="text"] { width:100%; padding:8px 10px; border:1px solid #c4d3e2; border-radius:8px; font-size:13.5px; }
+    .chk { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; color:var(--ink); font-weight:500; }
+    .btn { margin-top:12px; background:var(--brand); color:#fff; border:0; border-radius:8px; padding:9px 14px; font-weight:700; cursor:pointer; }
+    footer { text-align:center; font-size:12px; color:var(--muted); padding:8px 20px 26px; }
+    footer a { color:var(--brand); font-weight:600; text-decoration:none; }
+    @media (max-width:860px) { main { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="t-title">Nordic Civic Registry — KI-Register Lite</h1>
+      <div class="sub" id="t-sub">Åpen kildekode EU AI Act risikoregister og DPIA-sandkasse (Apache 2.0)</div>
+    </div>
+    <div style="display:flex;align-items:center;">
+      <a href="/docs" target="_blank">OpenAPI /docs</a>
+      <a href="/api/export/register.csv" id="t-csv">Eksporter CSV</a>
+      <span class="flip"><button id="b-no" class="active" type="button">NO</button><button id="b-en" type="button">EN</button></span>
+    </div>
+  </header>
+  <main>
+    <section class="card">
+      <h2 id="t-reg">Registrerte KI-systemer</h2>
+      <table>
+        <thead><tr><th>ID</th><th id="th-name">System</th><th id="th-risk">Risikonivå</th><th>DPIA</th><th id="th-basis">Rettsgrunnlag</th></tr></thead>
+        <tbody id="sys-body"></tbody>
+      </table>
+    </section>
+    <section class="card">
+      <h2 id="t-add">Registrer nytt KI-system</h2>
+      <label>System ID</label><input id="f-id" type="text" value="AI-REG-004">
+      <label id="l-name">Navn</label><input id="f-name" type="text" value="Permit Triage Copilot">
+      <label id="l-dom">Domene</label><input id="f-dom" type="text" value="Licensing">
+      <label class="chk"><input id="f-ben" type="checkbox" checked> <span id="c-ben">Affects public benefits (Annex III)</span></label>
+      <label class="chk"><input id="f-bio" type="checkbox"> <span id="c-bio">Uses biometric classification</span></label>
+      <label class="chk"><input id="f-cit" type="checkbox" checked> <span id="c-cit">Interacts directly with citizens</span></label>
+      <button class="btn" id="btn-reg" type="button">Klassifiser og registrer</button>
+    </section>
+  </main>
+  <footer>Powered by <a href="https://agints.com" target="_blank">agints.</a> &middot; Apache 2.0 Lite Core &middot; Need EEA sovereign enclave, NSM 2.1 &amp; SSO? Email <a href="mailto:info@agints.com">info@agints.com</a>.</footer>
+  <script>
+    const I18N = {
+      no: { title:'Nordic Civic Registry — KI-Register Lite', sub:'Åpen kildekode EU AI Act risikoregister og DPIA-sandkasse (Apache 2.0)', csv:'Eksporter CSV', reg:'Registrerte KI-systemer', add:'Registrer nytt KI-system', name:'System', risk:'Risikonivå', basis:'Rettsgrunnlag', btn:'Klassifiser og registrer' },
+      en: { title:'Nordic Civic Registry — AI Registry Lite', sub:'Open-source EU AI Act risk registry & DPIA sandbox (Apache 2.0)', csv:'Export CSV', reg:'Registered AI Systems', add:'Register New AI System', name:'System', risk:'Risk Tier', basis:'Legal Basis', btn:'Classify & Register' }
+    };
+    function setLang(l) {
+      const t = I18N[l];
+      document.getElementById('t-title').textContent = t.title;
+      document.getElementById('t-sub').textContent = t.sub;
+      document.getElementById('t-csv').textContent = t.csv;
+      document.getElementById('t-reg').textContent = t.reg;
+      document.getElementById('t-add').textContent = t.add;
+      document.getElementById('th-name').textContent = t.name;
+      document.getElementById('th-risk').textContent = t.risk;
+      document.getElementById('th-basis').textContent = t.basis;
+      document.getElementById('btn-reg').textContent = t.btn;
+      document.getElementById('b-no').classList.toggle('active', l === 'no');
+      document.getElementById('b-en').classList.toggle('active', l === 'en');
+    }
+    document.getElementById('b-no').onclick = () => setLang('no');
+    document.getElementById('b-en').onclick = () => setLang('en');
+    async function load() {
+      const r = await fetch('/api/systems');
+      const d = await r.json();
+      document.getElementById('sys-body').innerHTML = d.systems.map(s => `
+        <tr><td><code>${s.system_id}</code></td><td><strong>${s.name}</strong><br><small style="color:#4e6375">${s.domain}</small></td>
+        <td><span class="pill ${s.risk_tier}">${s.risk_tier}</span></td><td>${s.dpia_status}</td><td>${s.legal_basis}</td></tr>`).join('');
+    }
+    document.getElementById('btn-reg').onclick = async () => {
+      await fetch('/api/systems', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          system_id: document.getElementById('f-id').value,
+          name: document.getElementById('f-name').value,
+          domain: document.getElementById('f-dom').value,
+          affects_public_benefits: document.getElementById('f-ben').checked,
+          uses_biometrics: document.getElementById('f-bio').checked,
+          interacts_with_citizens: document.getElementById('f-cit').checked,
+        }),
+      });
+      load();
+    };
+    load();
+  </script>
+</body>
+</html>
